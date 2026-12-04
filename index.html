@@ -216,8 +216,9 @@ nav button.on svg{stroke:var(--a1);filter:drop-shadow(0 0 6px var(--a1))}
   <div class="card" id="sws">
     <div class="row"><div><label>Tự chuyển phiên</label><small>Hết giờ thì tự chạy phiên kế tiếp</small></div><button class="sw" data-k="auto"></button></div>
     <div class="row"><div><label>Âm báo</label><small>Chuông khi hết giờ (app đang mở)</small></div><button class="sw" data-k="sound"></button></div>
-    <div class="row"><div><label>Theo dõi qua camera</label><small>Quay đi quá 3 giây thì ngừng tính giờ và cảnh báo đỏ. Hình ảnh chỉ xử lý trên máy, không gửi đi đâu.</small></div><button class="sw" data-k="cam"></button></div>
+    <div class="row"><div><label>Theo dõi qua camera</label><small>Nhìn ra ngoài vùng làm việc quá lâu thì ngừng tính giờ và cảnh báo đỏ. Hình ảnh chỉ xử lý trên máy, không gửi đi đâu.</small></div><button class="sw" data-k="cam"></button></div>
     <div class="row"><div><label>Độ nhạy</label><small id="sensd"></small></div><div class="step"><button id="sens-">−</button><b id="sensv"></b><button id="sens+">+</button></div></div>
+    <div class="row"><div><label>Vùng làm việc</label><small id="zoned"></small></div><button class="small" id="rescan" style="margin:0;flex:0 0 auto">Quét lại</button></div>
   </div>
   <div class="card">
     <div class="ct">SAO LƯU</div>
@@ -237,7 +238,7 @@ nav button.on svg{stroke:var(--a1);filter:drop-shadow(0 0 6px var(--a1))}
 (function(){
 'use strict';
 var KEY='cuu-the-gioi-v1';
-var DEF={set:{focus:25,short:5,long:15,every:4,goal:120,auto:false,sound:true,strict:false,cam:true,sens:2},days:{},run:null,cycle:0};
+var DEF={set:{focus:25,short:5,long:15,every:4,goal:120,auto:false,sound:true,strict:false,cam:true,sens:2,grace:8,zone:null},days:{},run:null,cycle:0};
 function load(){
   var d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
   if(!d||typeof d!=='object')d={};
@@ -318,7 +319,8 @@ document.addEventListener('visibilitychange',function(){
 
 
 /* ---------- camera: theo dõi hướng mặt ---------- */
-var TOL=[[38,30],[26,21],[18,15]];           // [ngang, dọc] theo độ nhạy
+var MARGIN=[22,14,7];                        // độ nới quanh vùng làm việc theo độ nhạy
+function rel(a,ref){return ((a-ref+540)%360)-180;}   // góc lệch so với mốc, tránh nhảy ở ±180
 var MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 var Cam={on:false,stream:null,lm:null,loading:null,timer:null,base:null,cal:[],badSince:0,goodSince:0,noFace:0,
   status:function(t){$('camst').textContent=t||'';},
@@ -337,12 +339,12 @@ var Cam={on:false,stream:null,lm:null,loading:null,timer:null,base:null,cal:[],b
   start:function(){
     if(Cam.on)return;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){Cam.status('📷 Trình duyệt này không cho dùng camera. Đang đếm giờ không theo dõi.');return;}
-    Cam.on=true;Cam.base=null;Cam.cal=[];Cam.badSince=0;Cam.goodSince=0;Cam.noFace=0;
+    Cam.on=true;Cam.cal=[];Cam.badSince=0;Cam.goodSince=0;Cam.noFace=0;
     var cam=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:480},height:{ideal:360}}});
     Promise.all([cam,Cam.load()]).then(function(r){
       if(!Cam.on){r[0].getTracks().forEach(function(t){t.stop();});return;}
       Cam.stream=r[0];var v=$('vid');v.srcObject=r[0];var p=v.play();if(p&&p.catch)p.catch(function(){});
-      $('cam').classList.add('on');Cam.status('📷 Đang căn tư thế… anh nhìn vào chỗ làm việc nhé');
+      $('cam').classList.add('on');Cam.status(S.set.zone?'📷 Đang theo dõi':'📷 Chuẩn bị quét vùng làm việc…');
       Cam.timer=setInterval(Cam.tick,250);
     }).catch(function(e){
       cam.then(function(s){s.getTracks().forEach(function(t){t.stop();});},function(){});
@@ -367,21 +369,23 @@ var Cam={on:false,stream:null,lm:null,loading:null,timer:null,base:null,cal:[],b
   },
   // nhận một mẫu: có mặt hay không, góc ngang, góc dọc (độ)
   pose:function(present,yaw,pitch){
-    var now=Date.now(),bad,why='';
-    if(!Cam.base){
-      if(present){Cam.cal.push([yaw,pitch]);
-        if(Cam.cal.length>=8){var ys=Cam.cal.map(function(a){return a[0];}).sort(function(a,b){return a-b;}),
-          ps=Cam.cal.map(function(a){return a[1];}).sort(function(a,b){return a-b;});
-          Cam.base=[ys[4],ps[4]];Cam.status('📷 Đang theo dõi');}
-        return;}
-      Cam.noFace++;if(Cam.noFace===24)Cam.status('📷 Chưa thấy mặt anh. Dựng máy sao cho camera trước nhìn thấy mặt.');
+    var now=Date.now(),z=S.set.zone,bad,why='',i;
+    if(!z){                                   // chưa có vùng làm việc: quét 10 giây
+      if(present){if(!Cam.cal.length){Cam.ref=yaw;Cam.calStart=now;}Cam.cal.push([rel(yaw,Cam.ref),pitch]);}
+      else{Cam.noFace++;if(Cam.noFace===24&&!Cam.cal.length)Cam.status('📷 Chưa thấy mặt anh. Dựng máy sao cho camera trước nhìn thấy mặt.');}
+      if(!Cam.cal.length)return;
+      var left=Math.ceil((10000-(now-Cam.calStart))/1000);
+      if(left>0||Cam.cal.length<12){Cam.status('📷 Quét vùng làm việc: anh lần lượt nhìn hết các màn hình… '+Math.max(left,0)+' giây');return;}
+      z=[Cam.ref,1e9,-1e9,1e9,-1e9];
+      for(i=0;i<Cam.cal.length;i++){z[1]=Math.min(z[1],Cam.cal[i][0]);z[2]=Math.max(z[2],Cam.cal[i][0]);z[3]=Math.min(z[3],Cam.cal[i][1]);z[4]=Math.max(z[4],Cam.cal[i][1]);}
+      S.set.zone=z;Cam.cal=[];Cam.badSince=0;save();Cam.status('📷 Đang theo dõi');toast('Đã ghi vùng làm việc của anh');
       return;
     }
     if(!present){bad=true;why='Không thấy anh';}
-    else{var t=TOL[S.set.sens-1],dy=Math.abs(yaw-Cam.base[0]),dp=Math.abs(pitch-Cam.base[1]);
-      if(dy>180)dy=360-dy;bad=dy>t[0]||dp>t[1];why=dy>t[0]?'Anh đang quay ngang':'Anh đang ngửa hoặc cúi';}
+    else{var m=MARGIN[S.set.sens-1],y=rel(yaw,z[0]),oy=y<z[1]-m||y>z[2]+m,op=pitch<z[3]-m||pitch>z[4]+m;
+      bad=oy||op;why=oy?'Anh quay ra ngoài vùng làm việc':'Anh đang ngửa hoặc cúi';}
     if(bad){Cam.goodSince=0;if(!Cam.badSince)Cam.badSince=now;
-      if(now-Cam.badSince>=3000&&running())awayOn(why);}
+      if(now-Cam.badSince>=S.set.grace*1000&&running())awayOn(why);}
     else{Cam.badSince=0;if(!Cam.goodSince)Cam.goodSince=now;
       if(S.run&&S.run.away&&now-Cam.goodSince>=1000&&!document.hidden)awayOff();}
   }
@@ -452,13 +456,14 @@ function renderStats(){
   $('st-streak').textContent=streak();$('st-saved').textContent=saved;
 }
 var STEPS=[['focus','Tập trung','phút',5,120,5],['short','Nghỉ ngắn','phút',1,30,1],['long','Nghỉ dài','phút',5,60,5],
-           ['every','Nghỉ dài sau','phiên',2,8,1],['goal','Mục tiêu mỗi ngày','phút',30,600,30]];
+           ['every','Nghỉ dài sau','phiên',2,8,1],['grace','Cho phép quay đi','giây, trước khi cảnh báo',4,30,2],['goal','Mục tiêu mỗi ngày','phút',30,600,30]];
 function renderSet(){
   var h='';STEPS.forEach(function(s){h+='<div class="row"><div><label>'+s[1]+'</label><small>'+s[2]+'</small></div><div class="step">'+
     '<button data-k="'+s[0]+'" data-d="-1">−</button><b>'+S.set[s[0]]+'</b><button data-k="'+s[0]+'" data-d="1">+</button></div></div>';});
   $('steps').innerHTML=h;
   var sw=document.querySelectorAll('.sw');for(var i=0;i<sw.length;i++)sw[i].classList.toggle('on',!!S.set[sw[i].getAttribute('data-k')]);
-  $('sensv').textContent=['Thấp','Vừa','Cao'][S.set.sens-1];$('sensd').textContent='Cho phép lệch khoảng '+TOL[S.set.sens-1][0]+'° ngang, '+TOL[S.set.sens-1][1]+'° dọc';
+  $('sensv').textContent=['Thấp','Vừa','Cao'][S.set.sens-1];$('sensd').textContent='Nới thêm '+MARGIN[S.set.sens-1]+'° quanh vùng làm việc';var z=S.set.zone;
+  $('zoned').textContent=z?'Đã quét: rộng '+Math.round(z[2]-z[1])+'° ngang, '+Math.round(z[4]-z[3])+'° dọc':'Chưa quét. App sẽ quét khi anh bấm Bắt đầu.';
 }
 
 /* ---------- sự kiện ---------- */
@@ -481,6 +486,7 @@ $('steps').addEventListener('click',function(e){
 $('sws').addEventListener('click',function(e){var b=e.target.closest('.sw');if(!b)return;var k=b.getAttribute('data-k');S.set[k]=!S.set[k];save();renderSet();});
 $('sens-').addEventListener('click',function(){S.set.sens=Math.max(1,S.set.sens-1);save();renderSet();});
 $('sens+').addEventListener('click',function(){S.set.sens=Math.min(3,S.set.sens+1);save();renderSet();});
+$('rescan').addEventListener('click',function(){S.set.zone=null;Cam.cal=[];save();renderSet();toast(Cam.on?'Đang quét lại. Anh nhìn hết các màn hình nhé.':'Lần Bắt đầu tới app sẽ quét lại.');});
 $('exp').addEventListener('click',function(){
   var t=JSON.stringify({set:S.set,days:S.days});$('io').value=t;$('io').select();
   try{navigator.clipboard.writeText(t).then(function(){toast('Đã chép mã sao lưu.');},function(){toast('Đã xuất. Chép đoạn mã trong ô.');});}
