@@ -44,7 +44,12 @@ section{display:none}section.on{display:block;animation:in .35s ease}
 .seg button.on{background:rgba(255,255,255,.13);color:var(--text)}
 .hero{position:relative;width:min(84vw,340px,46vh);aspect-ratio:1;margin:10px auto 0}
 .hero svg{width:100%;height:100%;overflow:visible}
-#globe{filter:saturate(calc(.12 + .88*var(--h))) brightness(calc(.62 + .38*var(--h)));transition:filter 1.2s}
+#globe{transition:filter .6s}
+#deep{transform-origin:100px 100px;animation:rot 240s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+#deep circle{transition:opacity 1.2s,fill 1.2s}
+.pj{background:linear-gradient(90deg,#a78bfa,#f0abfc 50%,#fde68a)!important;background-size:auto!important}
+.step2{font-size:12px;color:var(--mute);margin:6px 0 0}
 .spin{animation:spin 46s linear infinite}.spin.c{animation-duration:30s}
 @keyframes spin{to{transform:translateX(-140px)}}
 #halo{transition:stroke 1.2s,opacity 1.2s}
@@ -77,6 +82,17 @@ section{display:none}section.on{display:block;animation:in .35s ease}
 #cam{position:absolute;right:-2%;top:-2%;width:23%;aspect-ratio:1;border-radius:50%;overflow:hidden;display:none;
   border:2px solid var(--a1);box-shadow:0 0 16px -2px var(--a1);background:#000;z-index:2;transition:border-color .3s,box-shadow .3s}
 #cam.on{display:block}#cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#cam.big{right:15%;top:15%;width:70%;border-width:3px;transition:all .4s}
+#strc{display:none;margin-top:16px;padding:14px 16px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#strc.on{display:block;margin:0 0 14px}
+body.str .hero{width:min(62vw,250px,30vh)}body.str #time{font-size:44px}body.str .dots{display:none}
+body.str #label{font-size:17px;letter-spacing:.5px;color:#fff;text-transform:none;margin:8px 0}
+#strs{font-size:14px;color:#ffd9a8;margin:8px 0 4px;line-height:1.4;min-height:20px}
+.mv{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.mv:last-child{border-bottom:0}.mv i{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--line);font-style:normal;font-size:13px;line-height:18px;text-align:center;color:#03121a}
+.mv.ok i{background:var(--a1);border-color:var(--a1)}.mv.ok span{color:var(--mute)}
+.mv span{flex:1}.mv b{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:600}
+.mv.act{color:#fff}.mv.act i{border-color:var(--a1);box-shadow:0 0 8px var(--a1)}
 #camst{text-align:center;font-size:12px;color:var(--mute);min-height:16px;margin:-4px 0 10px}
 #red{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .35s;
   background:radial-gradient(circle at 50% 38%,rgba(255,40,40,.10),rgba(255,20,20,.62));box-shadow:inset 0 0 90px 30px rgba(255,0,0,.75)}
@@ -101,7 +117,7 @@ body.alert #globe{filter:saturate(.25) brightness(.6) sepia(.6) hue-rotate(-30de
     <svg viewBox="0 0 200 200">
       <defs>
         <clipPath id="cp"><circle cx="100" cy="100" r="70"/></clipPath>
-        <radialGradient id="sea" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#49b6ff"/><stop offset=".55" stop-color="#1668d6"/><stop offset="1" stop-color="#082a78"/></radialGradient>
+        <radialGradient id="sea" cx="38%" cy="32%" r="80%"><stop id="se0" offset="0" stop-color="#49b6ff"/><stop id="se1" offset=".55" stop-color="#1668d6"/><stop id="se2" offset="1" stop-color="#082a78"/></radialGradient>
         <radialGradient id="shade" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".38" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#00020c" stop-opacity=".88"/></radialGradient>
         <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5cf2b0"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
         <filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
@@ -112,23 +128,41 @@ body.alert #globe{filter:saturate(.25) brightness(.6) sepia(.6) hue-rotate(-30de
           <path d="M58 126q11-4 17 5 4 11-7 15-13 2-15-9 0-7 5-11z"/>
           <path d="M146 64q9-3 13 5 1 8-7 9-8-1-9-7 0-5 3-7z"/>
         </g>
+        <g id="crs" fill="#000">
+          <circle cx="52" cy="70" r="9" opacity=".22"/><circle cx="96" cy="58" r="6" opacity=".2"/><circle cx="124" cy="96" r="11" opacity=".2"/>
+          <circle cx="70" cy="118" r="7" opacity=".24"/><circle cx="108" cy="138" r="8" opacity=".2"/><circle cx="148" cy="66" r="5" opacity=".22"/><circle cx="40" cy="104" r="5" opacity=".2"/>
+        </g>
         <g id="clouds" fill="#fff">
           <rect x="34" y="58" width="44" height="7" rx="3.5" opacity=".55"/><rect x="50" y="52" width="26" height="6" rx="3" opacity=".4"/>
           <rect x="96" y="92" width="52" height="7" rx="3.5" opacity=".5"/><rect x="60" y="118" width="34" height="6" rx="3" opacity=".45"/>
           <rect x="120" y="140" width="30" height="6" rx="3" opacity=".4"/><rect x="128" y="46" width="28" height="5" rx="2.5" opacity=".35"/>
         </g>
       </defs>
+      <g id="pl">
       <circle id="halo" cx="100" cy="100" r="72" fill="none" stroke="#ff7a59" stroke-width="10" filter="url(#bl)" opacity=".55"/>
+      <ellipse id="ringB" cx="100" cy="100" rx="88" ry="20" fill="none" stroke="#e8d7a8" stroke-width="9" transform="rotate(-16 100 100)" opacity="0"/>
       <g id="globe">
         <circle cx="100" cy="100" r="70" fill="url(#sea)"/>
         <g clip-path="url(#cp)">
-          <g class="spin" fill="#3fcf74"><use href="#lands"/><use href="#lands" x="140"/><use href="#lands" x="280"/></g>
-          <ellipse cx="100" cy="31" rx="46" ry="9" fill="#eaf6ff" opacity=".9"/><ellipse cx="100" cy="170" rx="40" ry="8" fill="#eaf6ff" opacity=".85"/>
-          <g class="spin c"><use href="#clouds"/><use href="#clouds" x="140"/><use href="#clouds" x="280"/></g>
+          <g id="bands" opacity="0">
+            <rect x="20" y="44" width="160" height="9" fill="#000" opacity=".2"/><rect x="20" y="58" width="160" height="12" fill="#fff" opacity=".16"/>
+            <rect x="20" y="76" width="160" height="8" fill="#000" opacity=".24"/><rect x="20" y="90" width="160" height="14" fill="#fff" opacity=".13"/>
+            <rect x="20" y="110" width="160" height="9" fill="#000" opacity=".22"/><rect x="20" y="124" width="160" height="11" fill="#fff" opacity=".15"/>
+            <rect x="20" y="141" width="160" height="8" fill="#000" opacity=".2"/>
+            <ellipse id="spot" cx="122" cy="114" rx="11" ry="6.5" fill="#b8472f" opacity=".85"/>
+          </g>
+          <g class="spin" id="landG" fill="#3fcf74"><use href="#lands"/><use href="#lands" x="140"/><use href="#lands" x="280"/></g>
+          <g class="spin" id="craters" opacity="0"><use href="#crs"/><use href="#crs" x="140"/><use href="#crs" x="280"/></g>
+          <g id="caps"><ellipse cx="100" cy="31" rx="46" ry="9" fill="#eaf6ff"/><ellipse cx="100" cy="170" rx="40" ry="8" fill="#eaf6ff"/></g>
+          <g class="spin" id="lights"></g>
+          <g class="spin c" id="cloudG"><use href="#clouds"/><use href="#clouds" x="140"/><use href="#clouds" x="280"/></g>
         </g>
       </g>
       <circle id="dust" cx="100" cy="100" r="70" fill="#6b4a3a" opacity=".4"/>
       <circle cx="100" cy="100" r="70" fill="url(#shade)"/>
+      <path id="ringF" d="M12 100A88 20 0 0 0 188 100" fill="none" stroke="#f1e2b6" stroke-width="9" transform="rotate(-16 100 100)" opacity="0"/>
+      </g>
+      <g id="deep" style="display:none"></g>
       <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/>
       <circle id="ring" cx="100" cy="100" r="90" fill="none" stroke="url(#rg)" stroke-width="4" stroke-linecap="round"
         transform="rotate(-90 100 100)" stroke-dasharray="565.49" stroke-dashoffset="0"/>
@@ -137,13 +171,34 @@ body.alert #globe{filter:saturate(.25) brightness(.6) sepia(.6) hue-rotate(-30de
   <div id="time">25:00</div>
   <div id="label">Sẵn sàng</div>
   <div id="camst"></div>
+  <div id="strc"><div class="mh"><span>VƯƠN MÌNH</span><b id="strp">0 / 6</b></div><p id="strs"></p><div id="strl"></div></div>
   <div class="dots" id="dots"></div>
   <div class="btns"><button class="btn ghost" id="stop">Dừng</button><button class="btn" id="go">Bắt đầu</button></div>
   <div class="mission">
     <div class="mh"><span>NHIỆM VỤ HÔM NAY</span><b id="wpct">0%</b></div>
     <div class="bar"><i id="wbar"></i></div>
     <p id="msg"></p>
+    <div class="mh" style="margin-top:16px"><span id="pjn">CÔNG TRÌNH</span><b id="pjp">0%</b></div>
+    <div class="bar"><i id="pjbar" class="pj"></i></div>
+    <p id="pjmsg" style="font-size:14px;color:#c6cfee;margin:0;line-height:1.4"></p>
   </div>
+</section>
+
+<!-- ============ HÀNH TRÌNH ============ -->
+<style>
+.trip{display:flex;gap:14px;align-items:center}
+.mini{flex:0 0 54px;height:54px;border-radius:50%;position:relative;box-shadow:inset -8px -9px 14px rgba(0,0,10,.65)}
+.mini.ring::after{content:"";position:absolute;left:-22%;right:-22%;top:38%;height:24%;border-radius:50%;border:3px solid #e8d7a8;transform:rotate(-16deg)}
+.mini.deep{box-shadow:0 0 18px -2px #a78bfa}
+.trip .tt{flex:1;min-width:0}.trip .tt b{font-size:17px}.trip .tt small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.trip .hh{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card.lock{opacity:.45}.card.lock .mini{filter:grayscale(1) brightness(.6)}
+.card.cur{border-color:rgba(167,139,250,.6);box-shadow:0 0 24px -8px #a78bfa}
+.card.done .hh{color:var(--a1)}
+</style>
+<section id="s-trip">
+  <h1>Hành trình</h1><p class="sub">Mỗi phút tập trung là một viên gạch xây vũ trụ</p>
+  <div id="trip"></div>
 </section>
 
 <!-- ============ THỐNG KÊ ============ -->
@@ -175,7 +230,7 @@ h1{font-size:28px;margin:6px 0 2px;font-weight:800}.sub{color:var(--mute);font-s
 <section id="s-stats">
   <h1>Thống kê</h1><p class="sub">Thời gian tập trung của anh</p>
   <div class="card"><div class="ct">HÔM NAY</div>
-    <div class="big" style="margin-top:8px"><b id="st-today">0</b><span>phút · <span id="st-sess">0</span> phiên · <span id="st-away">0</span> lần xao nhãng</span></div></div>
+    <div class="big" style="margin-top:8px"><b id="st-today">0</b><span>phút · <span id="st-sess">0</span> phiên · <span id="st-away">0</span> lần xao nhãng · <span id="st-str">0</span> lần vươn mình</span></div></div>
   <div class="grid">
     <div class="card stat"><b id="st-week">0</b><span>giờ trong 7 ngày</span></div>
     <div class="card stat"><b id="st-total">0</b><span>giờ tổng cộng</span></div>
@@ -217,6 +272,8 @@ nav button.on svg{stroke:var(--a1);filter:drop-shadow(0 0 6px var(--a1))}
     <div class="row"><div><label>Tự chuyển phiên</label><small>Hết giờ thì tự chạy phiên kế tiếp</small></div><button class="sw" data-k="auto"></button></div>
     <div class="row"><div><label>Âm báo</label><small>Chuông khi hết giờ (app đang mở)</small></div><button class="sw" data-k="sound"></button></div>
     <div class="row"><div><label>Theo dõi qua camera</label><small>Nhìn ra ngoài vùng làm việc quá lâu thì ngừng tính giờ và cảnh báo đỏ. Hình ảnh chỉ xử lý trên máy, không gửi đi đâu.</small></div><button class="sw" data-k="cam"></button></div>
+    <div class="row"><div><label>Báo động khi cầm điện thoại</label><small>Trong giờ tập trung, camera thấy điện thoại hoặc chiếc iPhone này bị nhấc lên là báo động ngay, không chờ.</small></div><button class="sw" data-k="phone"></button></div>
+    <div class="row"><div><label>Vươn mình khi nghỉ</label><small>Trong giờ nghỉ, camera kiểm tra anh có đứng lên, quay đầu, giơ tay và nghiêng người đủ hay không.</small></div><button class="sw" data-k="stretch"></button></div>
     <div class="row"><div><label>Độ nhạy</label><small id="sensd"></small></div><div class="step"><button id="sens-">−</button><b id="sensv"></b><button id="sens+">+</button></div></div>
     <div class="row"><div><label>Vùng làm việc</label><small id="zoned"></small></div><button class="small" id="rescan" style="margin:0;flex:0 0 auto">Quét lại</button></div>
   </div>
@@ -230,6 +287,7 @@ nav button.on svg{stroke:var(--a1);filter:drop-shadow(0 0 6px var(--a1))}
 </main>
 <nav id="nav">
   <button data-t="focus" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>TẬP TRUNG</button>
+  <button data-t="trip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-18 12 12)"/></svg>HÀNH TRÌNH</button>
   <button data-t="stats"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>THỐNG KÊ</button>
   <button data-t="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>CÀI ĐẶT</button>
 </nav>
@@ -238,7 +296,7 @@ nav button.on svg{stroke:var(--a1);filter:drop-shadow(0 0 6px var(--a1))}
 (function(){
 'use strict';
 var KEY='cuu-the-gioi-v1';
-var DEF={set:{focus:25,short:5,long:15,every:4,goal:120,auto:false,sound:true,strict:false,cam:true,sens:2,grace:8,zone:null},days:{},run:null,cycle:0};
+var DEF={set:{focus:25,short:5,long:15,every:4,goal:120,auto:false,sound:true,strict:false,cam:true,sens:2,grace:8,zone:null,stretch:true,phone:true},days:{},run:null,cycle:0};
 function load(){
   var d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
   if(!d||typeof d!=='object')d={};
@@ -266,21 +324,22 @@ function leftOf(r){return r.endAt?Math.max(0,Math.round((r.endAt-Date.now())/100
 function leftSec(){return S.run?leftOf(S.run):durOf(mode);}
 function setMode(m){if(S.run){toast('Dừng phiên hiện tại trước đã');return;}mode=m;render();}
 function start(){
-  unlockAudio();
+  unlockAudio();askMotion();
   if(!S.run)S.run={mode:mode,dur:durOf(mode),left:durOf(mode),endAt:null,credited:0};
   S.run.away=false;S.run.endAt=Date.now()+S.run.left*1000;save();loop();lock();render();
   if(S.run.mode==='focus'&&S.set.cam)Cam.start();else Cam.stop();
+  if(S.run.mode!=='focus'&&S.set.stretch)Str.start();else Str.stop();
 }
-function pause(){if(!active())return;if(running()){S.run.left=leftSec();credit(false);}S.run.endAt=null;S.run.away=false;Cam.stop();save();unloop();unlock();render();}
+function pause(){if(!active())return;if(running()){S.run.left=leftSec();credit(false);}S.run.endAt=null;S.run.away=false;Cam.stop();Str.stop();save();unloop();unlock();render();}
 function credit(done){
   var r=S.run;if(!r||r.mode!=='focus')return;
   var m=Math.floor((done?r.dur:(r.dur-leftOf(r)))/60)-r.credited;
   if(m>0){day().min+=m;r.credited+=m;}
   if(done)day().sess+=1;
 }
-function stop(){if(!S.run)return;credit(false);S.run=null;Cam.stop();save();unloop();unlock();render();}
+function stop(){if(!S.run)return;credit(false);S.run=null;Cam.stop();Str.stop();save();unloop();unlock();render();}
 function finish(){
-  var r=S.run;if(!r)return;var before=pct();credit(true);var was=r.mode;S.run=null;Cam.stop();
+  var r=S.run;if(!r)return;var before=pct();credit(true);var was=r.mode;S.run=null;Cam.stop();if(Str.on&&!Str.done)setTimeout(function(){toast('Hết giờ nghỉ mà anh chưa vươn mình đủ.');},3400);Str.stop();
   if(was==='focus'){
     S.cycle=(S.cycle+1)%S.set.every;mode=S.cycle===0?'long':'short';
     toast(before<100&&pct()>=100?'🎉 Hôm nay anh đã cứu thế giới!':'✅ Xong một phiên. Nghỉ chút nhé.');
@@ -345,7 +404,7 @@ var Cam={on:false,stream:null,lm:null,loading:null,timer:null,base:null,cal:[],b
       if(!Cam.on){r[0].getTracks().forEach(function(t){t.stop();});return;}
       Cam.stream=r[0];var v=$('vid');v.srcObject=r[0];var p=v.play();if(p&&p.catch)p.catch(function(){});
       $('cam').classList.add('on');Cam.status(S.set.zone?'📷 Đang theo dõi':'📷 Chuẩn bị quét vùng làm việc…');
-      Cam.timer=setInterval(Cam.tick,250);
+      Cam.timer=setInterval(Cam.tick,250);if(S.set.phone)Cam.loadOD();
     }).catch(function(e){
       cam.then(function(s){s.getTracks().forEach(function(t){t.stop();});},function(){});
       Cam.on=false;$('cam').classList.remove('on');
@@ -361,12 +420,34 @@ var Cam={on:false,stream:null,lm:null,loading:null,timer:null,base:null,cal:[],b
   },
   tick:function(){
     var v=$('vid');if(!Cam.on||!Cam.lm||v.readyState<2||document.hidden)return;
+    Cam.n=(Cam.n||0)+1;
+    if(S.set.phone&&Cam.od&&Cam.n%2===0){var r2=null;try{r2=Cam.od.detectForVideo(v,performance.now());}catch(e){}
+      Cam.phoneSeen(!!(r2&&r2.detections&&r2.detections.some(function(d){var c=d.categories&&d.categories[0];return c&&c.categoryName==='cell phone'&&c.score>=0.35;})));}
     var res;try{res=Cam.lm.detectForVideo(v,performance.now());}catch(e){return;}
     var mx=res&&res.facialTransformationMatrixes&&res.facialTransformationMatrixes[0];
     if(!mx||!mx.data){Cam.pose(false,0,0);return;}
     var d=mx.data,fx=d[8],fy=d[9],fz=d[10],D=180/Math.PI;
     Cam.pose(true,Math.atan2(fx,fz)*D,Math.asin(Math.max(-1,Math.min(1,fy)))*D);
   },
+  // nhận diện điện thoại trong khung hình (nạp riêng, lỗi thì việc theo dõi mặt vẫn chạy)
+  loadOD:function(){
+    if(Cam.od||Cam.odLoading)return;
+    Cam.odLoading=import('./vision_bundle.mjs').then(function(v){
+      return v.FilesetResolver.forVisionTasks('.').then(function(fs){
+        var mk=function(u){return v.ObjectDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:u,delegate:'CPU'},runningMode:'VIDEO',scoreThreshold:0.3,maxResults:5});};
+        return mk(ODM[0]).catch(function(){return mk(ODM[1]);});
+      });
+    }).then(function(od){Cam.od=od;}).catch(function(){Cam.odLoading=null;Cam.status('📷 Đang theo dõi (chưa tải được bộ nhận diện điện thoại)');});
+  },
+  phoneSeen:function(seen){
+    if(!seen){Cam.phHits=0;return;}
+    Cam.phHits=(Cam.phHits||0)+1;if(Cam.phHits>=2)Cam.phoneAlarm();   // 2 lần liên tiếp, khoảng 1 giây
+  },
+  phoneAlarm:function(){
+    Cam.phAt=Date.now();Cam.goodSince=0;
+    if(Cam.on&&S.set.phone&&running()&&S.run.mode==='focus')awayOn('Anh đang cầm điện thoại');
+  },
+  phoneBusy:function(){return S.set.phone&&Date.now()-(Cam.phAt||0)<2500;},
   // nhận một mẫu: có mặt hay không, góc ngang, góc dọc (độ)
   pose:function(present,yaw,pitch){
     var now=Date.now(),z=S.set.zone,bad,why='',i;
@@ -384,13 +465,119 @@ var Cam={on:false,stream:null,lm:null,loading:null,timer:null,base:null,cal:[],b
     if(!present){bad=true;why='Không thấy anh';}
     else{var m=MARGIN[S.set.sens-1],y=rel(yaw,z[0]),oy=y<z[1]-m||y>z[2]+m,op=pitch<z[3]-m||pitch>z[4]+m;
       bad=oy||op;why=oy?'Anh quay ra ngoài vùng làm việc':'Anh đang ngửa hoặc cúi';}
+    if(Cam.phoneBusy()){bad=true;why='Anh đang cầm điện thoại';}
     if(bad){Cam.goodSince=0;if(!Cam.badSince)Cam.badSince=now;
       if(now-Cam.badSince>=S.set.grace*1000&&running())awayOn(why);}
     else{Cam.badSince=0;if(!Cam.goodSince)Cam.goodSince=now;
       if(S.run&&S.run.away&&now-Cam.goodSince>=1000&&!document.hidden)awayOff();}
   }
 };
-window.__ctg={Cam:Cam};
+
+/* ---------- vươn mình: kiểm tra động tác qua camera ---------- */
+var POSE=['https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+          'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task'];
+var MOVES=[{k:'up',t:'Đứng lên, lùi ra cho camera thấy từ hông',n:1},{k:'hl',t:'Quay đầu sang trái',n:3},{k:'hr',t:'Quay đầu sang phải',n:3},
+           {k:'arm',t:'Giơ hai tay cao quá đầu, giữ',n:10,u:' giây'},{k:'bl',t:'Nghiêng người sang trái',n:3},{k:'br',t:'Nghiêng người sang phải',n:3}];
+var Str={on:false,done:false,stream:null,pl:null,loading:null,timer:null,c:{},arm:{h:true,b:true},last:0,
+  say:function(t){$('strs').textContent=t||'';},
+  load:function(){
+    if(Str.pl)return Promise.resolve(Str.pl);
+    if(Str.loading)return Str.loading;
+    Str.say('Đang tải bộ nhận diện dáng người (lần đầu cần mạng)…');
+    Str.loading=import('./vision_bundle.mjs').then(function(v){
+      return v.FilesetResolver.forVisionTasks('.').then(function(fs){
+        var mk=function(u){return v.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:u,delegate:'CPU'},runningMode:'VIDEO',numPoses:1});};
+        return mk(POSE[0]).catch(function(){return mk(POSE[1]);});
+      });
+    }).then(function(pl){Str.pl=pl;return pl;}).catch(function(e){Str.loading=null;throw e;});
+    return Str.loading;
+  },
+  reset:function(){Str.c={up:0,hl:0,hr:0,arm:0,bl:0,br:0};Str.arm={h:true,b:true};Str.done=false;Str.last=0;},
+  start:function(){
+    if(Str.on)return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+    Str.on=true;Str.reset();$('strc').classList.add('on');document.body.classList.add('str');Str.draw();
+    var cam=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:480},height:{ideal:640}}});
+    Promise.all([cam,Str.load()]).then(function(r){
+      if(!Str.on){r[0].getTracks().forEach(function(t){t.stop();});return;}
+      Str.stream=r[0];var v=$('vid');v.srcObject=r[0];var p=v.play();if(p&&p.catch)p.catch(function(){});
+      $('cam').classList.add('on');$('cam').classList.add('big');Str.say('Dựng máy, đứng lên và lùi ra khoảng 1,5 mét.');
+      Str.timer=setInterval(Str.tick,200);
+    }).catch(function(e){
+      cam.then(function(st){st.getTracks().forEach(function(t){t.stop();});},function(){});
+      var m=(e&&e.name==='NotAllowedError')?'Anh chưa cho phép dùng camera':((e&&(e.message||e.name))||'không rõ');
+      Str.say('Không bật được kiểm tra vươn mình: '+m);
+    });
+  },
+  stop:function(){
+    Str.on=false;if(Str.timer){clearInterval(Str.timer);Str.timer=null;}
+    if(Str.stream){Str.stream.getTracks().forEach(function(t){t.stop();});Str.stream=null;try{$('vid').srcObject=null;}catch(e){}}
+    $('cam').classList.remove('big');if(!Cam.on)$('cam').classList.remove('on');$('strc').classList.remove('on');document.body.classList.remove('str');Str.cur='';
+  },
+  tick:function(){
+    var v=$('vid');if(!Str.on||!Str.pl||v.readyState<2||document.hidden)return;
+    var res;try{res=Str.pl.detectForVideo(v,performance.now());}catch(e){return;}
+    Str.feed(res&&res.landmarks&&res.landmarks[0]);
+  },
+  // nhận 33 điểm cơ thể (toạ độ 0..1, y hướng xuống); null nếu không thấy người
+  feed:function(lm){
+    var now=Date.now(),dt=Str.last?Math.min(600,now-Str.last):0;Str.last=now;
+    if(Str.done)return;
+    if(!lm||lm.length<25){Str.say('Chưa thấy anh trong khung hình.');return;}
+    var V=function(i){return (lm[i].visibility===undefined?1:lm[i].visibility)>0.5;};
+    var sw=Math.abs(lm[11].x-lm[12].x),sy=(lm[11].y+lm[12].y)/2,hy=(lm[23].y+lm[24].y)/2;
+    var up=V(11)&&V(12)&&V(23)&&V(24)&&sw>0.04&&(hy-sy)/sw>0.9&&hy<1.02;
+    if(!up){Str.say(V(11)&&V(12)?'Thấy vai, chưa thấy hông. Anh đứng lên và lùi ra thêm.':'Chưa thấy rõ người. Anh đứng vào giữa khung hình.');Str.draw();return;}
+    var c=Str.c,msg='Đang thấy anh đứng. ',before=c.up+c.hl+c.hr+Math.floor(c.arm)+c.bl+c.br;
+    c.up=1;
+    // quay đầu: mũi lệch so với điểm giữa hai tai, tính theo bề ngang vai
+    var h=(lm[0].x-(lm[7].x+lm[8].x)/2)/sw;
+    if(Math.abs(h)<0.05)Str.arm.h=true;
+    else if(Str.arm.h&&h>0.11){if(c.hl<3)c.hl++;Str.arm.h=false;msg+='Quay trái ✓ ';}
+    else if(Str.arm.h&&h<-0.11){if(c.hr<3)c.hr++;Str.arm.h=false;msg+='Quay phải ✓ ';}
+    // giơ tay: hai cổ tay cao hơn mũi
+    if(lm[15].y<lm[0].y&&lm[16].y<lm[0].y){c.arm=Math.min(10,c.arm+dt/1000);msg+='Tay đang giơ cao. ';}
+    // nghiêng người: độ dốc của đường nối hai vai
+    var tilt=Math.atan2(lm[11].y-lm[12].y,lm[11].x-lm[12].x)*180/Math.PI;
+    if(Math.abs(tilt)<4)Str.arm.b=true;
+    else if(Str.arm.b&&tilt>10){if(c.bl<3)c.bl++;Str.arm.b=false;msg+='Nghiêng trái ✓ ';}
+    else if(Str.arm.b&&tilt<-10){if(c.br<3)c.br++;Str.arm.b=false;msg+='Nghiêng phải ✓ ';}
+    Str.say(msg);Str.draw();
+    if(c.up+c.hl+c.hr+Math.floor(c.arm)+c.bl+c.br!==before)blip();
+    if(MOVES.every(function(m){return c[m.k]>=m.n;})){
+      Str.done=true;var d=day();d.str=(d.str||0)+1;save();Str.say('Xong! Anh nghỉ tiếp cho hết giờ nhé.');document.body.classList.remove('str');toast('💪 Vươn mình đủ rồi!');wave();
+      if(Str.timer){clearInterval(Str.timer);Str.timer=null;}
+      if(Str.stream){Str.stream.getTracks().forEach(function(t){t.stop();});Str.stream=null;}
+      $('cam').classList.remove('big');$('cam').classList.remove('on');
+    }
+  },
+  draw:function(){
+    var h='',n=0,act=false;Str.cur='';
+    MOVES.forEach(function(m){var v=Str.c[m.k]||0,ok=v>=m.n,a=!ok&&!act;if(ok)n++;if(a){act=true;Str.cur=m.t+(m.n>1?' · '+Math.floor(v)+'/'+m.n:'');}
+      h+='<div class="mv'+(ok?' ok':'')+(a?' act':'')+'"><i>'+(ok?'✓':'')+'</i><span>'+m.t+'</span><b>'+(m.n>1?Math.floor(v)+' / '+m.n+(m.u||''):'')+'</b></div>';});
+    $('strl').innerHTML=h;$('strp').textContent=n+' / '+MOVES.length;if(Str.cur&&!Str.done)$('label').textContent=Str.cur;
+  }
+};
+var ODM=['https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',
+         'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/latest/efficientdet_lite0.tflite'];
+// chiếc iPhone này bị nhấc lên: dùng cảm biến chuyển động
+function onMotion(e){
+  if(!Cam.on||!S.set.phone)return;
+  var r=e.rotationRate,a=e.acceleration,m=0,am=0,now=Date.now();
+  if(r&&r.alpha!=null)m=Math.max(Math.abs(r.alpha),Math.abs(r.beta||0),Math.abs(r.gamma||0));
+  if(a&&a.x!=null)am=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z);
+  if(m>50||am>2.2){if(now-(Cam.mvT||0)>700)Cam.mvN=0;Cam.mvN=(Cam.mvN||0)+1;Cam.mvT=now;if(Cam.mvN>=4)Cam.phoneAlarm();}
+}
+var motionAsked=false;
+function askMotion(){
+  if(motionAsked||!S.set.cam||!S.set.phone)return;motionAsked=true;
+  try{
+    if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')
+      DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted')addEventListener('devicemotion',onMotion);}).catch(function(){motionAsked=false;});
+    else if(window.DeviceMotionEvent)addEventListener('devicemotion',onMotion);
+  }catch(e){}
+}
+window.__ctg={Cam:Cam,Str:Str,onMotion:onMotion};
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){});}
 
 /* ---------- âm thanh, giữ màn hình ---------- */
@@ -404,9 +591,106 @@ function beep(){
     g.gain.exponentialRampToValueAtTime(0.35,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);
     o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.75);});}catch(e){}
 }
+function blip(){if(!S.set.sound||!actx)return;try{var t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.frequency.value=988;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.14);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.16);}catch(e){}}
 function lock(){try{if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(function(w){wake=w;}).catch(function(){});}catch(e){}}
 function unlock(){try{if(wake){wake.release();wake=null;}}catch(e){}}
 function wave(){var w=$('wave');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');}
+
+
+/* ---------- hành trình: Trái Đất → Sao Hỏa → vũ trụ ---------- */
+var STG=[
+ {n:'Trái Đất',h:3,steps:['Dọn bụi khí quyển','Làm sạch đại dương','Phủ xanh lục địa','Trái Đất hồi sinh'],sea:['#4a4f5c','#1c74e0'],land:['#6b6258','#3fcf74'],cap:[.3,.9],cloud:[.15,1],lights:8},
+ {n:'Mặt Trăng',h:6,steps:['Hạ cánh','Dựng trạm đầu tiên','Mở mỏ băng','Căn cứ Mặt Trăng'],sea:['#5d5f68','#a3a9b6'],land:['#4b4d55','#868b97'],cap:[0,0],cloud:[0,0],crater:[1,.8],lights:24},
+ {n:'Sao Hỏa',h:15,steps:['Khảo sát bề mặt','Dựng mái vòm đầu tiên','Tạo khí quyển','Đưa nước về','Thành phố Sao Hỏa'],sea:['#a8482c','#1f97a6'],land:['#c4683c','#b9a24e'],cap:[.3,.85],cloud:[0,.85],crater:[.7,0],lights:18},
+ {n:'Sao Mộc',h:25,steps:['Thả tàu thăm dò','Dựng trạm quỹ đạo','Khai thác năng lượng','Thành phố trên mây'],sea:['#5e5249','#d9a066'],land:null,cap:[0,0],cloud:[0,.3],band:[.5,1],spot:1,lights:14},
+ {n:'Sao Thổ',h:35,steps:['Bay qua vành đai','Dựng cảng vũ trụ','Khai thác vành đai','Cảng Sao Thổ'],sea:['#5f5a4d','#e3c98a'],land:null,cap:[0,0],cloud:[0,.2],band:[.4,.8],ring:[.3,1],lights:12},
+ {n:'Dải Ngân Hà',h:80,steps:['Rời Hệ Mặt Trời','Thắp sáng nhánh Orion','Nối các hệ sao','Dải Ngân Hà rực sáng'],deep:'g',sea:['#3b2a6b','#a78bfa']},
+ {n:'Vũ trụ',h:150,steps:['Vượt khoảng không','Thắp sáng các thiên hà','Dệt mạng lưới vũ trụ','Vũ trụ hoàn thành'],deep:'u',sea:['#1e2a5a','#f0abfc']}
+];
+function totalMin(){var t=0,k;for(k in S.days)t+=S.days[k].min||0;return t;}
+function stage(){
+  var t=totalMin(),i,need;
+  for(i=0;i<STG.length;i++){need=STG[i].h*60;if(t<need)return{i:i,p:t/need,done:t,need:need,all:false};t-=need;}
+  return{i:STG.length-1,p:1,done:STG[STG.length-1].h*60,need:STG[STG.length-1].h*60,all:true};
+}
+function stepOf(st,p){var n=st.steps.length-1;return st.steps[Math.min(n-1,Math.floor(p*n))];}   // nhãn cuối chỉ dùng khi đã xong
+function hx(c){return[parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)];}
+function mixc(a,b,t){a=typeof a==='string'?hx(a):a;b=typeof b==='string'?hx(b):b;
+  return[Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];}
+function rgb(c){return'rgb('+c[0]+','+c[1]+','+c[2]+')';}
+function lerp2(v,t){return v?v[0]+(v[1]-v[0])*t:0;}
+var NS='http://www.w3.org/2000/svg',seed=7;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+function mk(tag,at,par){var e=document.createElementNS(NS,tag),k;for(k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e;}
+var lightEls=[],deepKind='',deepEls=[],deepLines=[],drawKey='';
+(function(){var g=$('lights'),i,c,x,y;seed=11;
+  for(i=0;i<24;i++){x=36+rnd()*128;y=52+rnd()*96;
+    for(c=0;c<3;c++)lightEls.push({i:i,e:mk('circle',{cx:(x+140*c).toFixed(1),cy:y.toFixed(1),r:1.25,fill:'#ffe08a',opacity:0},g)});}
+})();
+function buildDeep(kind){
+  var g=$('deep'),i,j,a,r,x,y;g.innerHTML='';deepEls=[];deepLines=[];deepKind=kind;seed=kind==='g'?5:9;
+  var COLS=['#ffffff','#c4b5fd','#93c5fd','#f0abfc','#fde68a'];
+  if(kind==='g'){
+    mk('circle',{cx:100,cy:100,r:16,fill:'#fde68a',opacity:.0,filter:'url(#bl)',id:'core'},g);
+    for(i=0;i<280;i++){var t=i/280;a=(i%2)*Math.PI+t*7.2+(rnd()-.5)*.7;r=5+t*78+(rnd()-.5)*8;
+      deepEls.push({e:mk('circle',{cx:(100+r*Math.cos(a)).toFixed(1),cy:(100+r*Math.sin(a)*.62).toFixed(1),r:(.6+rnd()*1.3).toFixed(2),fill:'#8891ad',opacity:.16},g),c:COLS[i%5]});}
+  }else{
+    var C=[[100,100],[52,58],[150,52],[160,118],[108,160],[44,134],[100,34],[30,92],[172,84]];
+    for(i=1;i<C.length;i++){j=i===1?0:(i%3===0?0:i-1);deepLines.push(mk('line',{x1:C[i][0],y1:C[i][1],x2:C[j][0],y2:C[j][1],stroke:'#c4b5fd','stroke-width':.6,opacity:.05},g));}
+    for(i=0;i<C.length;i++)for(j=0;j<30;j++){var u=j/30;a=(j%2)*Math.PI+u*5.5+i;r=1.5+u*(i===0?17:12);
+      deepEls.push({e:mk('circle',{cx:(C[i][0]+r*Math.cos(a)).toFixed(1),cy:(C[i][1]+r*Math.sin(a)*.6).toFixed(1),r:(.5+rnd()*.9).toFixed(2),fill:'#8891ad',opacity:.14},g),c:COLS[(i+j)%5]});}
+  }
+}
+function drawWorld(){
+  var sg=stage(),st=STG[sg.i],p=sg.p,key=sg.i+':'+Math.round(p*200),i,n;
+  if(key===drawKey)return;drawKey=key;
+  $('pl').style.display=st.deep?'none':'';$('deep').style.display=st.deep?'':'none';
+  if(st.deep){
+    if(deepKind!==st.deep)buildDeep(st.deep);
+    n=Math.round(p*deepEls.length);
+    for(i=0;i<deepEls.length;i++){deepEls[i].e.setAttribute('fill',i<n?deepEls[i].c:'#8891ad');deepEls[i].e.setAttribute('opacity',i<n?.95:.16);}
+    for(i=0;i<deepLines.length;i++)deepLines[i].setAttribute('opacity',(.05+.55*p).toFixed(2));
+    var core=document.getElementById('core');if(core)core.setAttribute('opacity',(.25+.7*p).toFixed(2));
+    return;
+  }
+  var base=mixc(st.sea[0],st.sea[1],p);
+  $('se0').setAttribute('stop-color',rgb(mixc(base,[255,255,255],.38)));$('se1').setAttribute('stop-color',rgb(base));$('se2').setAttribute('stop-color',rgb(mixc(base,[0,0,12],.68)));
+  $('landG').setAttribute('opacity',st.land?1:0);if(st.land)$('landG').setAttribute('fill',rgb(mixc(st.land[0],st.land[1],p)));
+  $('caps').setAttribute('opacity',lerp2(st.cap,p).toFixed(2));$('cloudG').setAttribute('opacity',lerp2(st.cloud,p).toFixed(2));
+  $('craters').setAttribute('opacity',lerp2(st.crater,p).toFixed(2));$('bands').setAttribute('opacity',lerp2(st.band,p).toFixed(2));
+  $('spot').setAttribute('opacity',st.spot?.85:0);
+  var ro=lerp2(st.ring,p).toFixed(2);$('ringB').setAttribute('opacity',ro);$('ringF').setAttribute('opacity',ro);
+  $('dust').setAttribute('opacity',(.34*(1-p)).toFixed(2));
+  n=Math.round((st.lights||0)*Math.max(0,(p-.15)/.85));
+  for(i=0;i<lightEls.length;i++)lightEls[i].e.setAttribute('opacity',lightEls[i].i<n?.95:0);
+}
+var lastStage=-1,lastAll=false;
+function renderProject(){
+  var sg=stage(),st=STG[sg.i],pc=Math.floor(sg.p*100);
+  if(lastStage>=0&&(sg.i>lastStage||(sg.all&&!lastAll))){
+    toast(sg.all?'🌌 Anh đã xây xong cả vũ trụ!':'🚀 Hoàn thành '+STG[lastStage].n+'! Công trình mới: '+st.n);wave();}
+  lastStage=sg.i;lastAll=sg.all;
+  $('pjn').textContent='CÔNG TRÌNH '+(sg.i+1)+'/'+STG.length+' · '+st.n.toUpperCase();
+  $('pjp').textContent=pc+'%';$('pjbar').style.width=(sg.p*100).toFixed(1)+'%';
+  var rest=sg.need-sg.done;
+  $('pjmsg').textContent=sg.all?'Vũ trụ đã hoàn thành. Mọi phút tập trung giờ là để giữ nó sáng.'
+    :stepOf(st,sg.p)+'. Còn '+(rest>=60?(rest/60).toFixed(1)+' giờ':rest+' phút')+' tập trung nữa.';
+  drawWorld();
+}
+function renderTrip(){
+  var sg=stage(),h='',i,st,cls,pp,bg;
+  for(i=0;i<STG.length;i++){st=STG[i];
+    cls=i<sg.i||sg.all?'done':(i===sg.i?'cur':'lock');pp=cls==='done'?1:(cls==='cur'?sg.p:0);
+    bg=st.deep?'radial-gradient(circle at 50% 50%,#fff 0 6%,'+st.sea[1]+' 18%,'+st.sea[0]+' 55%,#0b0f24 75%)'
+      :'radial-gradient(circle at 34% 30%,rgba(255,255,255,.4),transparent 45%),'+(st.land?'radial-gradient(circle at 62% 62%,'+st.land[1]+' 0 22%,transparent 23%),':'')+st.sea[1];
+    h+='<div class="card '+cls+'"><div class="trip"><div class="mini'+(st.ring?' ring':'')+(st.deep?' deep':'')+'" style="background:'+bg+'"></div>'+
+       '<div class="tt"><b>'+(i+1)+'. '+st.n+'</b><small>'+(cls==='lock'?'🔒 Chưa mở':(cls==='done'?'✓ '+st.steps[st.steps.length-1]:stepOf(st,sg.p)))+'</small></div>'+
+       '<div class="hh">'+(cls==='cur'?(sg.done/60).toFixed(1)+' / ':'')+st.h+' giờ</div></div>'+
+       (cls==='cur'?'<div class="bar" style="margin:12px 0 0"><i class="pj" style="width:'+(pp*100).toFixed(1)+'%"></i></div>':'')+'</div>';
+  }
+  $('trip').innerHTML=h;
+}
 
 /* ---------- hiển thị ---------- */
 function pct(){return Math.min(100,Math.round(peek(dkey()).min/Math.max(1,S.set.goal)*100));}
@@ -422,6 +706,7 @@ function render(){
   $('time').textContent=fmt(left);
   var aw=!!(S.run&&S.run.away);document.body.classList.toggle('alert',aw);
   $('label').textContent=aw?'⚠ '+(S.run.why||'Mất tập trung')+' · ngừng tính giờ':(running()?NAME[m]:(S.run?'Đang tạm dừng':'Sẵn sàng · '+NAME[m]));
+  if(Str.on&&!Str.done&&Str.cur)$('label').textContent=Str.cur;
   $('go').textContent=active()?'Tạm dừng':(S.run?'Tiếp tục':'Bắt đầu');
   $('stop').style.display=S.run?'block':'none';
   $('hero').classList.toggle('run',running());
@@ -430,11 +715,11 @@ function render(){
   var d='';for(i=0;i<S.set.every;i++)d+='<span class="'+(i<S.cycle?'on':'')+'"></span>';$('dots').innerHTML=d;
   var p=pct(),h=p/100,td=peek(dkey());
   R.setProperty('--h',h.toFixed(2));
-  $('dust').setAttribute('opacity',(0.42*(1-h)).toFixed(2));
   $('halo').setAttribute('stroke',h>=1?'#5cf2b0':(h>0.5?'#38bdf8':(h>0.15?'#ffb454':'#ff7a59')));
   $('halo').setAttribute('opacity',(0.45+0.5*h).toFixed(2));
   $('wbar').style.width=p+'%';$('wpct').textContent=td.min+' / '+S.set.goal+' phút';
   $('chip').textContent='🔥 '+streak()+' ngày';
+  renderProject();
   var rest=Math.max(0,S.set.goal-td.min);
   $('msg').textContent=p>=100?'Thế giới hôm nay đã an toàn. Làm thêm là để dành cho ngày mai.'
     :(td.min===0?'Hành tinh đang phủ bụi. Mỗi phút tập trung sẽ làm nó xanh trở lại.':'Còn '+rest+' phút tập trung nữa là cứu được thế giới.');
@@ -451,7 +736,7 @@ function renderStats(){
   for(i=13;i>=0;i--){var v=Math.min(1,peek(dkey(ago(i))).min/Math.max(1,S.set.goal));
     h+='<div class="w'+(v>=1?' ok':'')+(i===0?' now':'')+'" style="--p:'+v.toFixed(2)+'"></div>';}
   $('worlds').innerHTML=h;
-  $('st-today').textContent=td.min;$('st-sess').textContent=td.sess;$('st-away').textContent=td.away||0;
+  $('st-today').textContent=td.min;$('st-sess').textContent=td.sess;$('st-away').textContent=td.away||0;$('st-str').textContent=td.str||0;
   $('st-week').textContent=(week/60).toFixed(1);$('st-total').textContent=(total/60).toFixed(1);
   $('st-streak').textContent=streak();$('st-saved').textContent=saved;
 }
@@ -475,7 +760,7 @@ $('nav').addEventListener('click',function(e){
   for(i=0;i<nb.length;i++)nb[i].classList.toggle('on',nb[i]===b);
   for(i=0;i<ss.length;i++)ss[i].classList.toggle('on',ss[i].id==='s-'+t);
   document.querySelector('main').scrollTop=0;
-  if(t==='stats')renderStats();if(t==='set')renderSet();if(t==='focus')render();
+  if(t==='stats')renderStats();if(t==='trip')renderTrip();if(t==='set')renderSet();if(t==='focus')render();
 });
 $('steps').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-k');
